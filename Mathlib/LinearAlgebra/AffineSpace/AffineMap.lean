@@ -491,6 +491,11 @@ theorem lineMap_apply (p₀ p₁ : P1) (c : k) : lineMap p₀ p₁ c = c • (p�
 theorem lineMap_apply_module' (p₀ p₁ : V1) (c : k) : lineMap p₀ p₁ c = c • (p₁ - p₀) + p₀ :=
   rfl
 
+/-- The line `c ↦ p₀ + c • (p₁ - p₀)` as an affine map. -/
+theorem coe_lineMap_eq (p₀ p₁ : V1) :
+    ⇑(lineMap p₀ p₁ : k →ᵃ[k] V1) = fun c ↦ p₀ + c • (p₁ - p₀) := by
+  ext; simp [lineMap_apply_module', add_comm]
+
 theorem lineMap_apply_module (p₀ p₁ : V1) (c : k) : lineMap p₀ p₁ c = (1 - c) • p₀ + c • p₁ := by
   simp [lineMap_apply_module', smul_sub, sub_smul]; abel
 
