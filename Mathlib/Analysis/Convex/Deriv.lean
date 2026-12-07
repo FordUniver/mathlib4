@@ -679,12 +679,6 @@ lemma add_hasDerivWithinAt_mul_le (hfc : ConvexOn ℝ S f) (hx : x ∈ S) (hy : 
     rw [slope_def_field, div_le_iff₀ (sub_pos.2 hxy)] at this
     linarith
 
-/-- Reformulation of `ConvexOn.add_hasDerivWithinAt_mul_le` using `derivWithin`. -/
-lemma add_derivWithin_mul_le (hfc : ConvexOn ℝ S f) (hx : x ∈ S) (hy : y ∈ S)
-    (hfd : DifferentiableWithinAt ℝ f S x) :
-    f x + derivWithin f S x * (y - x) ≤ f y :=
-  hfc.add_hasDerivWithinAt_mul_le hx hy hfd.hasDerivWithinAt
-
 /-- Reformulation of `ConvexOn.add_hasDerivWithinAt_mul_le` using `deriv`. -/
 lemma add_deriv_mul_le (hfc : ConvexOn ℝ S f) (hx : x ∈ S) (hy : y ∈ S)
     (hfd : DifferentiableAt ℝ f x) :
@@ -868,12 +862,6 @@ lemma add_hasDerivWithinAt_mul_lt (hfc : StrictConvexOn ℝ S f) (hx : x ∈ S) 
     rw [slope_def_field, div_lt_iff₀ (sub_pos.2 hxy)] at this
     linarith
 
-/-- Reformulation of `StrictConvexOn.add_hasDerivWithinAt_mul_lt` using `derivWithin`. -/
-lemma add_derivWithin_mul_lt (hfc : StrictConvexOn ℝ S f) (hx : x ∈ S) (hy : y ∈ S) (hxy : x ≠ y)
-    (hfd : DifferentiableWithinAt ℝ f S x) :
-    f x + derivWithin f S x * (y - x) < f y :=
-  hfc.add_hasDerivWithinAt_mul_lt hx hy hxy hfd.hasDerivWithinAt
-
 /-- Reformulation of `StrictConvexOn.add_hasDerivWithinAt_mul_lt` using `deriv`. -/
 lemma add_deriv_mul_lt (hfc : StrictConvexOn ℝ S f) (hx : x ∈ S) (hy : y ∈ S) (hxy : x ≠ y)
     (hfd : DifferentiableAt ℝ f x) :
@@ -994,12 +982,6 @@ lemma le_add_hasDerivWithinAt_mul (hfc : ConcaveOn ℝ S f) (hx : x ∈ S) (hy :
   simp only [Pi.neg_apply] at this
   linarith
 
-/-- Reformulation of `ConcaveOn.le_add_hasDerivWithinAt_mul` using `derivWithin`. -/
-lemma le_add_derivWithin_mul (hfc : ConcaveOn ℝ S f) (hx : x ∈ S) (hy : y ∈ S)
-    (hfd : DifferentiableWithinAt ℝ f S x) :
-    f y ≤ f x + derivWithin f S x * (y - x) :=
-  hfc.le_add_hasDerivWithinAt_mul hx hy hfd.hasDerivWithinAt
-
 /-- Reformulation of `ConcaveOn.le_add_hasDerivWithinAt_mul` using `deriv`. -/
 lemma le_add_deriv_mul (hfc : ConcaveOn ℝ S f) (hx : x ∈ S) (hy : y ∈ S)
     (hfd : DifferentiableAt ℝ f x) :
@@ -1115,12 +1097,6 @@ lemma lt_add_hasDerivWithinAt_mul (hfc : StrictConcaveOn ℝ S f) (hx : x ∈ S)
   have := hfc.neg.add_hasDerivWithinAt_mul_lt hx hy hxy hf'.neg
   simp only [Pi.neg_apply] at this
   linarith
-
-/-- Reformulation of `StrictConcaveOn.lt_add_hasDerivWithinAt_mul` using `derivWithin`. -/
-lemma lt_add_derivWithin_mul (hfc : StrictConcaveOn ℝ S f) (hx : x ∈ S) (hy : y ∈ S) (hxy : x ≠ y)
-    (hfd : DifferentiableWithinAt ℝ f S x) :
-    f y < f x + derivWithin f S x * (y - x) :=
-  hfc.lt_add_hasDerivWithinAt_mul hx hy hxy hfd.hasDerivWithinAt
 
 /-- Reformulation of `StrictConcaveOn.lt_add_hasDerivWithinAt_mul` using `deriv`. -/
 lemma lt_add_deriv_mul (hfc : StrictConcaveOn ℝ S f) (hx : x ∈ S) (hy : y ∈ S) (hxy : x ≠ y)

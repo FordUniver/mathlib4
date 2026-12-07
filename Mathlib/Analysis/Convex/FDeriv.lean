@@ -19,8 +19,8 @@ first-order convexity inequality
 holds for `y ∈ s`. This is the Fréchet-derivative restatement of the line-derivative form
 in `Mathlib.Analysis.Convex.LineDeriv`, lifted via `HasFDerivWithinAt.hasLineDerivWithinAt`.
 
-The `HasFDerivWithinAt`-flavoured statements are the primitives; `fderivWithin`, `HasFDerivAt`,
-and `fderiv` variants are corollaries.
+The `HasFDerivWithinAt`-flavoured statements are the primitives; `fderivWithin` and `fderiv`
+variants are corollaries.
 
 ## Main results
 
@@ -54,19 +54,12 @@ theorem add_fderivWithin_le (hc : ConvexOn ℝ s f) (hx : x ∈ s) (hy : y ∈ s
     f x + fderivWithin ℝ f s x (y - x) ≤ f y :=
   hc.add_hasFDerivWithinAt_le hx hy hf.hasFDerivWithinAt
 
-/-- For a convex function `f` with Fréchet derivative `f'` at `x`, the first-order inequality
-`f x + f' (y - x) ≤ f y` holds. -/
-theorem add_hasFDerivAt_le (hc : ConvexOn ℝ s f) (hx : x ∈ s) (hy : y ∈ s)
-    {f' : E →L[ℝ] ℝ} (hf : HasFDerivAt f f' x) :
-    f x + f' (y - x) ≤ f y :=
-  hc.add_hasFDerivWithinAt_le hx hy hf.hasFDerivWithinAt
-
 /-- For a convex function `f` Fréchet-differentiable at `x`, the first-order inequality
 `f x + (fderiv ℝ f x) (y - x) ≤ f y` holds. -/
 theorem add_fderiv_le (hc : ConvexOn ℝ s f) (hx : x ∈ s) (hy : y ∈ s)
     (hf : DifferentiableAt ℝ f x) :
     f x + fderiv ℝ f x (y - x) ≤ f y :=
-  hc.add_hasFDerivAt_le hx hy hf.hasFDerivAt
+  hc.add_hasFDerivWithinAt_le hx hy hf.hasFDerivAt.hasFDerivWithinAt
 
 /-- Monotonicity of the Fréchet derivative along the chord: for convex `f` with derivatives
 `fx'` at `x` and `fy'` at `y` within `s`, `0 ≤ (fy' - fx') (y - x)`. -/
@@ -77,13 +70,6 @@ theorem hasFDerivWithinAt_sub_nonneg (hc : ConvexOn ℝ s f) (hx : x ∈ s) (hy 
   have := hc.add_hasFDerivWithinAt_le hy hx hfy
   rw [← neg_sub, map_neg] at this
   linarith [hc.add_hasFDerivWithinAt_le hx hy hfx, sub_apply fy' fx' (y - x)]
-
-/-- Monotonicity of the Fréchet derivative along the chord: for convex `f` differentiable
-within `s` at `x` and `y`, `0 ≤ (fderivWithin ℝ f s y - fderivWithin ℝ f s x) (y - x)`. -/
-theorem fderivWithin_sub_nonneg (hc : ConvexOn ℝ s f) (hx : x ∈ s) (hy : y ∈ s)
-    (hfx : DifferentiableWithinAt ℝ f s x) (hfy : DifferentiableWithinAt ℝ f s y) :
-    0 ≤ (fderivWithin ℝ f s y - fderivWithin ℝ f s x) (y - x) :=
-  hc.hasFDerivWithinAt_sub_nonneg hx hy hfx.hasFDerivWithinAt hfy.hasFDerivWithinAt
 
 /-- Monotonicity of the Fréchet derivative along the chord: for convex `f` differentiable
 at `x` and `y`, `0 ≤ (fderiv ℝ f y - fderiv ℝ f x) (y - x)`. -/
@@ -118,19 +104,12 @@ theorem le_add_fderivWithin (hc : ConcaveOn ℝ s f) (hx : x ∈ s) (hy : y ∈ 
     f y ≤ f x + fderivWithin ℝ f s x (y - x) :=
   hc.le_add_hasFDerivWithinAt hx hy hf.hasFDerivWithinAt
 
-/-- For a concave function `f` with Fréchet derivative `f'` at `x`, the reverse first-order
-inequality `f y ≤ f x + f' (y - x)` holds. -/
-theorem le_add_hasFDerivAt (hc : ConcaveOn ℝ s f) (hx : x ∈ s) (hy : y ∈ s)
-    {f' : E →L[ℝ] ℝ} (hf : HasFDerivAt f f' x) :
-    f y ≤ f x + f' (y - x) :=
-  hc.le_add_hasFDerivWithinAt hx hy hf.hasFDerivWithinAt
-
 /-- For a concave function `f` Fréchet-differentiable at `x`, the reverse first-order
 inequality `f y ≤ f x + (fderiv ℝ f x) (y - x)` holds. -/
 theorem le_add_fderiv (hc : ConcaveOn ℝ s f) (hx : x ∈ s) (hy : y ∈ s)
     (hf : DifferentiableAt ℝ f x) :
     f y ≤ f x + fderiv ℝ f x (y - x) :=
-  hc.le_add_hasFDerivAt hx hy hf.hasFDerivAt
+  hc.le_add_hasFDerivWithinAt hx hy hf.hasFDerivAt.hasFDerivWithinAt
 
 /-- First-order optimality: a concave function whose derivative within `s` vanishes at `x ∈ s`
 attains its maximum on `s` at `x`. -/
@@ -157,19 +136,12 @@ theorem add_fderivWithin_lt (hc : StrictConvexOn ℝ s f) (hx : x ∈ s) (hy : y
     f x + fderivWithin ℝ f s x (y - x) < f y :=
   hc.add_hasFDerivWithinAt_lt hx hy hxy hf.hasFDerivWithinAt
 
-/-- Strict variant of the first-order inequality for strictly convex `f` with Fréchet derivative
-`f'` at `x`, assuming `x ≠ y`: `f x + f' (y - x) < f y`. -/
-theorem add_hasFDerivAt_lt (hc : StrictConvexOn ℝ s f) (hx : x ∈ s) (hy : y ∈ s) (hxy : x ≠ y)
-    {f' : E →L[ℝ] ℝ} (hf : HasFDerivAt f f' x) :
-    f x + f' (y - x) < f y :=
-  hc.add_hasFDerivWithinAt_lt hx hy hxy hf.hasFDerivWithinAt
-
 /-- Strict variant of the first-order inequality for strictly convex `f`:
 when `x ≠ y`, the inequality is strict. -/
 theorem add_fderiv_lt (hc : StrictConvexOn ℝ s f) (hx : x ∈ s) (hy : y ∈ s) (hxy : x ≠ y)
     (hf : DifferentiableAt ℝ f x) :
     f x + fderiv ℝ f x (y - x) < f y :=
-  hc.add_hasFDerivAt_lt hx hy hxy hf.hasFDerivAt
+  hc.add_hasFDerivWithinAt_lt hx hy hxy hf.hasFDerivAt.hasFDerivWithinAt
 
 end StrictConvexOn
 
@@ -189,19 +161,12 @@ theorem lt_add_fderivWithin (hc : StrictConcaveOn ℝ s f) (hx : x ∈ s) (hy : 
     f y < f x + fderivWithin ℝ f s x (y - x) :=
   hc.lt_add_hasFDerivWithinAt hx hy hxy hf.hasFDerivWithinAt
 
-/-- Strict variant of the reverse first-order inequality for strictly concave `f` with Fréchet
-derivative `f'` at `x`, assuming `x ≠ y`: `f y < f x + f' (y - x)`. -/
-theorem lt_add_hasFDerivAt (hc : StrictConcaveOn ℝ s f) (hx : x ∈ s) (hy : y ∈ s) (hxy : x ≠ y)
-    {f' : E →L[ℝ] ℝ} (hf : HasFDerivAt f f' x) :
-    f y < f x + f' (y - x) :=
-  hc.lt_add_hasFDerivWithinAt hx hy hxy hf.hasFDerivWithinAt
-
 /-- Strict variant of the reverse first-order inequality for strictly concave `f`: when `x ≠ y`,
 the inequality is strict. -/
 theorem lt_add_fderiv (hc : StrictConcaveOn ℝ s f) (hx : x ∈ s) (hy : y ∈ s) (hxy : x ≠ y)
     (hf : DifferentiableAt ℝ f x) :
     f y < f x + fderiv ℝ f x (y - x) :=
-  hc.lt_add_hasFDerivAt hx hy hxy hf.hasFDerivAt
+  hc.lt_add_hasFDerivWithinAt hx hy hxy hf.hasFDerivAt.hasFDerivWithinAt
 
 end StrictConcaveOn
 
@@ -210,21 +175,6 @@ first-order inequality at every pair of points of `s`. -/
 theorem convexOn_iff_add_fderivWithin_le (hs : Convex ℝ s) (hf : DifferentiableOn ℝ f s) :
     ConvexOn ℝ s f ↔ ∀ x ∈ s, ∀ y ∈ s, f x + fderivWithin ℝ f s x (y - x) ≤ f y := by
   refine ⟨fun hc x hx y hy ↦ hc.add_fderivWithin_le hx hy (hf x hx), fun H ↦ ⟨hs, ?_⟩⟩
-  intro x hx y hy a b ha hb hab
-  obtain rfl : b = 1 - a := by linarith
-  have hz := hs hx hy ha hb hab
-  have h₁ := H _ hz x hx
-  have h₂ := H _ hz y hy
-  rw [show x - (a • x + (1 - a) • y) = (1 - a) • (x - y) by module, map_smul, smul_eq_mul] at h₁
-  rw [show y - (a • x + (1 - a) • y) = -a • (x - y) by module, map_smul, smul_eq_mul] at h₂
-  simp only [smul_eq_mul]
-  linarith [mul_le_mul_of_nonneg_left h₁ ha, mul_le_mul_of_nonneg_left h₂ hb]
-
-/-- A function differentiable on a convex set `s` is concave on `s` iff it satisfies the
-reverse first-order inequality at every pair of points of `s`. -/
-theorem concaveOn_iff_le_add_fderivWithin (hs : Convex ℝ s) (hf : DifferentiableOn ℝ f s) :
-    ConcaveOn ℝ s f ↔ ∀ x ∈ s, ∀ y ∈ s, f y ≤ f x + fderivWithin ℝ f s x (y - x) := by
-  refine ⟨fun hc x hx y hy ↦ hc.le_add_fderivWithin hx hy (hf x hx), fun H ↦ ⟨hs, ?_⟩⟩
   intro x hx y hy a b ha hb hab
   obtain rfl : b = 1 - a := by linarith
   have hz := hs hx hy ha hb hab
