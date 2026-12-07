@@ -603,22 +603,6 @@ lemma deriv_le_slope (hfc : ConvexOn ℝ S f) (hx : x ∈ S) (hy : y ∈ S) (hxy
     deriv f x ≤ slope f x y :=
   le_slope_of_hasDerivAt hfc hx hy hxy hfd.hasDerivAt
 
-/-- Additive form of the 1D first-order convexity inequality: for `f : ℝ → ℝ` convex on `S`,
-`x, y ∈ S` with `x < y`, and `f` differentiable at `x`, we have
-`f x + f' * (y - x) ≤ f y` where `f' = deriv f x`. -/
-lemma add_hasDerivAt_mul_le (hfc : ConvexOn ℝ S f) (hx : x ∈ S) (hy : y ∈ S) (hxy : x < y)
-    (ha : HasDerivAt f f' x) :
-    f x + f' * (y - x) ≤ f y := by
-  have h := hfc.le_slope_of_hasDerivAt hx hy hxy ha
-  rw [slope_def_field, le_div_iff₀ (sub_pos.mpr hxy)] at h
-  linarith
-
-/-- Reformulation of `ConvexOn.add_hasDerivAt_mul_le` using `deriv`. -/
-lemma add_deriv_mul_le (hfc : ConvexOn ℝ S f) (hx : x ∈ S) (hy : y ∈ S) (hxy : x < y)
-    (hfd : DifferentiableAt ℝ f x) :
-    f x + deriv f x * (y - x) ≤ f y :=
-  hfc.add_hasDerivAt_mul_le hx hy hxy hfd.hasDerivAt
-
 end left
 
 section right
@@ -680,6 +664,27 @@ lemma slope_le_deriv (hfc : ConvexOn ℝ S f) (hx : x ∈ S) (hy : y ∈ S) (hxy
   hfc.slope_le_of_hasDerivAt hx hy hxy hfd.hasDerivAt
 
 end right
+
+/-- First-order convexity inequality: if `f` is convex on `S` and has derivative `f'` at `x`
+within `S`, then `f x + f' * (y - x) ≤ f y` for all `y ∈ S`. -/
+lemma add_hasDerivWithinAt_mul_le (hfc : ConvexOn ℝ S f) (hx : x ∈ S) (hy : y ∈ S)
+    (hf' : HasDerivWithinAt f f' S x) :
+    f x + f' * (y - x) ≤ f y := by
+  rcases lt_trichotomy x y with hxy | rfl | hxy
+  · have := hfc.le_slope_of_hasDerivWithinAt hx hy hxy hf'
+    rw [slope_def_field, le_div_iff₀ (sub_pos.2 hxy)] at this
+    linarith
+  · simp
+  · have := hfc.slope_le_of_hasDerivWithinAt hy hx hxy hf'
+    rw [slope_def_field, div_le_iff₀ (sub_pos.2 hxy)] at this
+    linarith
+
+/-- Reformulation of `ConvexOn.add_hasDerivWithinAt_mul_le` using `deriv`. -/
+lemma add_deriv_mul_le (hfc : ConvexOn ℝ S f) (hx : x ∈ S) (hy : y ∈ S)
+    (hfd : DifferentiableAt ℝ f x) :
+    f x + deriv f x * (y - x) ≤ f y :=
+  hfc.add_hasDerivWithinAt_mul_le hx hy hfd.hasDerivAt.hasDerivWithinAt
+
 /-!
 ### Convex functions, monotonicity of derivative
 -/
@@ -790,22 +795,6 @@ lemma deriv_lt_slope (hfc : StrictConvexOn ℝ S f) (hx : x ∈ S) (hy : y ∈ S
     deriv f x < slope f x y :=
   hfc.lt_slope_of_hasDerivAt hx hy hxy hfd.hasDerivAt
 
-/-- Strict additive form of the 1D first-order convexity inequality: for `f : ℝ → ℝ` strictly
-convex on `S`, `x, y ∈ S` with `x < y`, and `f` differentiable at `x`, we have
-`f x + f' * (y - x) < f y` where `f' = deriv f x`. -/
-lemma add_hasDerivAt_mul_lt (hfc : StrictConvexOn ℝ S f) (hx : x ∈ S) (hy : y ∈ S) (hxy : x < y)
-    (ha : HasDerivAt f f' x) :
-    f x + f' * (y - x) < f y := by
-  have h := hfc.lt_slope_of_hasDerivAt hx hy hxy ha
-  rw [slope_def_field, lt_div_iff₀ (sub_pos.mpr hxy)] at h
-  linarith
-
-/-- Reformulation of `StrictConvexOn.add_hasDerivAt_mul_lt` using `deriv`. -/
-lemma add_deriv_mul_lt (hfc : StrictConvexOn ℝ S f) (hx : x ∈ S) (hy : y ∈ S) (hxy : x < y)
-    (hfd : DifferentiableAt ℝ f x) :
-    f x + deriv f x * (y - x) < f y :=
-  hfc.add_hasDerivAt_mul_lt hx hy hxy hfd.hasDerivAt
-
 end left
 
 section right
@@ -859,6 +848,25 @@ lemma slope_lt_deriv (hfc : StrictConvexOn ℝ S f) (hx : x ∈ S) (hy : y ∈ S
   hfc.slope_lt_of_hasDerivAt hx hy hxy hfd.hasDerivAt
 
 end right
+
+/-- Strict first-order convexity inequality: if `f` is strictly convex on `S` and has derivative
+`f'` at `x` within `S`, then `f x + f' * (y - x) < f y` for all `y ∈ S` with `x ≠ y`. -/
+lemma add_hasDerivWithinAt_mul_lt (hfc : StrictConvexOn ℝ S f) (hx : x ∈ S) (hy : y ∈ S)
+    (hxy : x ≠ y) (hf' : HasDerivWithinAt f f' S x) :
+    f x + f' * (y - x) < f y := by
+  rcases hxy.lt_or_gt with hxy | hxy
+  · have := hfc.lt_slope_of_hasDerivWithinAt hx hy hxy hf'
+    rw [slope_def_field, lt_div_iff₀ (sub_pos.2 hxy)] at this
+    linarith
+  · have := hfc.slope_lt_of_hasDerivWithinAt hy hx hxy hf'
+    rw [slope_def_field, div_lt_iff₀ (sub_pos.2 hxy)] at this
+    linarith
+
+/-- Reformulation of `StrictConvexOn.add_hasDerivWithinAt_mul_lt` using `deriv`. -/
+lemma add_deriv_mul_lt (hfc : StrictConvexOn ℝ S f) (hx : x ∈ S) (hy : y ∈ S) (hxy : x ≠ y)
+    (hfd : DifferentiableAt ℝ f x) :
+    f x + deriv f x * (y - x) < f y :=
+  hfc.add_hasDerivWithinAt_mul_lt hx hy hxy hfd.hasDerivAt.hasDerivWithinAt
 
 /-!
 ### Strict convex functions, strict monotonicity of derivative
@@ -924,22 +932,6 @@ lemma slope_le_deriv (hfc : ConcaveOn ℝ S f)
     slope f x y ≤ deriv f x :=
   hfc.slope_le_of_hasDerivAt hx hy hxy hfd.hasDerivAt
 
-/-- Additive form of the 1D first-order concavity inequality: for `f : ℝ → ℝ` concave on `S`,
-`x, y ∈ S` with `x < y`, and `f` differentiable at `x`, we have
-`f y ≤ f x + f' * (y - x)` where `f' = deriv f x`. -/
-lemma le_add_hasDerivAt_mul (hfc : ConcaveOn ℝ S f) (hx : x ∈ S) (hy : y ∈ S) (hxy : x < y)
-    (ha : HasDerivAt f f' x) :
-    f y ≤ f x + f' * (y - x) := by
-  have h := hfc.slope_le_of_hasDerivAt hx hy hxy ha
-  rw [slope_def_field, div_le_iff₀ (sub_pos.mpr hxy)] at h
-  linarith
-
-/-- Reformulation of `ConcaveOn.le_add_hasDerivAt_mul` using `deriv`. -/
-lemma le_add_deriv_mul (hfc : ConcaveOn ℝ S f) (hx : x ∈ S) (hy : y ∈ S) (hxy : x < y)
-    (hfd : DifferentiableAt ℝ f x) :
-    f y ≤ f x + deriv f x * (y - x) :=
-  hfc.le_add_hasDerivAt_mul hx hy hxy hfd.hasDerivAt
-
 end left
 
 section right
@@ -980,6 +972,22 @@ lemma deriv_le_slope (hfc : ConcaveOn ℝ S f) (hx : x ∈ S) (hy : y ∈ S) (hx
   hfc.le_slope_of_hasDerivAt hx hy hxy hfd.hasDerivAt
 
 end right
+
+/-- First-order concavity inequality: if `f` is concave on `S` and has derivative `f'` at `x`
+within `S`, then `f y ≤ f x + f' * (y - x)` for all `y ∈ S`. -/
+lemma le_add_hasDerivWithinAt_mul (hfc : ConcaveOn ℝ S f) (hx : x ∈ S) (hy : y ∈ S)
+    (hf' : HasDerivWithinAt f f' S x) :
+    f y ≤ f x + f' * (y - x) := by
+  have := hfc.neg.add_hasDerivWithinAt_mul_le hx hy hf'.neg
+  simp only [Pi.neg_apply] at this
+  linarith
+
+/-- Reformulation of `ConcaveOn.le_add_hasDerivWithinAt_mul` using `deriv`. -/
+lemma le_add_deriv_mul (hfc : ConcaveOn ℝ S f) (hx : x ∈ S) (hy : y ∈ S)
+    (hfd : DifferentiableAt ℝ f x) :
+    f y ≤ f x + deriv f x * (y - x) :=
+  hfc.le_add_hasDerivWithinAt_mul hx hy hfd.hasDerivAt.hasDerivWithinAt
+
 /-!
 ### Concave functions, anti-monotonicity of derivative
 -/
@@ -1040,22 +1048,6 @@ lemma slope_lt_deriv (hfc : StrictConcaveOn ℝ S f) (hx : x ∈ S) (hy : y ∈ 
     slope f x y < deriv f x :=
   hfc.slope_lt_of_hasDerivAt hx hy hxy hfd.hasDerivAt
 
-/-- Strict additive form of the 1D first-order concavity inequality: for `f : ℝ → ℝ` strictly
-concave on `S`, `x, y ∈ S` with `x < y`, and `f` differentiable at `x`, we have
-`f y < f x + f' * (y - x)` where `f' = deriv f x`. -/
-lemma lt_add_hasDerivAt_mul (hfc : StrictConcaveOn ℝ S f) (hx : x ∈ S) (hy : y ∈ S) (hxy : x < y)
-    (ha : HasDerivAt f f' x) :
-    f y < f x + f' * (y - x) := by
-  have h := hfc.slope_lt_of_hasDerivAt hx hy hxy ha
-  rw [slope_def_field, div_lt_iff₀ (sub_pos.mpr hxy)] at h
-  linarith
-
-/-- Reformulation of `StrictConcaveOn.lt_add_hasDerivAt_mul` using `deriv`. -/
-lemma lt_add_deriv_mul (hfc : StrictConcaveOn ℝ S f) (hx : x ∈ S) (hy : y ∈ S) (hxy : x < y)
-    (hfd : DifferentiableAt ℝ f x) :
-    f y < f x + deriv f x * (y - x) :=
-  hfc.lt_add_hasDerivAt_mul hx hy hxy hfd.hasDerivAt
-
 end left
 
 section right
@@ -1096,6 +1088,22 @@ lemma deriv_lt_slope (hfc : StrictConcaveOn ℝ S f) (hx : x ∈ S) (hy : y ∈ 
   hfc.lt_slope_of_hasDerivAt hx hy hxy hfd.hasDerivAt
 
 end right
+
+/-- Strict first-order concavity inequality: if `f` is strictly concave on `S` and has derivative
+`f'` at `x` within `S`, then `f y < f x + f' * (y - x)` for all `y ∈ S` with `x ≠ y`. -/
+lemma lt_add_hasDerivWithinAt_mul (hfc : StrictConcaveOn ℝ S f) (hx : x ∈ S) (hy : y ∈ S)
+    (hxy : x ≠ y) (hf' : HasDerivWithinAt f f' S x) :
+    f y < f x + f' * (y - x) := by
+  have := hfc.neg.add_hasDerivWithinAt_mul_lt hx hy hxy hf'.neg
+  simp only [Pi.neg_apply] at this
+  linarith
+
+/-- Reformulation of `StrictConcaveOn.lt_add_hasDerivWithinAt_mul` using `deriv`. -/
+lemma lt_add_deriv_mul (hfc : StrictConcaveOn ℝ S f) (hx : x ∈ S) (hy : y ∈ S) (hxy : x ≠ y)
+    (hfd : DifferentiableAt ℝ f x) :
+    f y < f x + deriv f x * (y - x) :=
+  hfc.lt_add_hasDerivWithinAt_mul hx hy hxy hfd.hasDerivAt.hasDerivWithinAt
+
 /-!
 ### Strict concave functions, anti-monotonicity of derivative
 -/
